@@ -1,0 +1,14 @@
+[Unit]
+Description=Instalează aplicațiile Poiana la prima pornire
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/poiana/aplicatii-gata
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/poiana/instaleaza-aplicatii
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

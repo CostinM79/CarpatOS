@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.poiana.dark",
+    "Name": "Poiana întunecată",
+    "Description": "Bară sus, dock jos",
+    "License": "MIT",
+    "Authors": [
+      {
+        "Name": "Poiana OS"
+      }
+    ]
+  },
+  "X-Plasma-APIVersion": "2"
+}

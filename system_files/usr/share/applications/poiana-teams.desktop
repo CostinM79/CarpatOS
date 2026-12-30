@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Teams (web)
+Exec=firefox --new-window https://teams.microsoft.com/
+Icon=camera-web
+Categories=Network;
+Terminal=false

@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Poiana",
+    "Name": "Poiana",
+    "License": "CC0-1.0",
+    "Authors": [
+      {
+        "Name": "Poiana OS"
+      }
+    ]
+  }
+}

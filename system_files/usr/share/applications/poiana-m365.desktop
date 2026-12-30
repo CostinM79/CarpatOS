@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Microsoft 365 (web)
+Exec=firefox --new-window https://m365.cloud.microsoft/
+Icon=x-office-document
+Categories=Office;
+Terminal=false

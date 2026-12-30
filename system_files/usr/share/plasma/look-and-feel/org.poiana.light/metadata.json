@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.poiana.light",
+    "Name": "Poiana luminoasă",
+    "Description": "Bară sus, dock jos",
+    "License": "MIT",
+    "Authors": [
+      {
+        "Name": "Poiana OS"
+      }
+    ]
+  },
+  "X-Plasma-APIVersion": "2"
+}

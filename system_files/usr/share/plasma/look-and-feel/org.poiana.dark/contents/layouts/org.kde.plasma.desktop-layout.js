@@ -1,0 +1,44 @@
+// Bara de sus: meniul aplicației, spații de lucru, pictograme de sistem, ceas
+var sus = new Panel;
+sus.location = "top";
+sus.height = Math.round(gridUnit * 1.8);
+sus.floating = false;
+sus.addWidget("org.kde.plasma.appmenu");
+sus.addWidget("org.kde.plasma.panelspacer");
+sus.addWidget("org.kde.plasma.pager");
+sus.addWidget("org.kde.plasma.systemtray");
+sus.addWidget("org.kde.plasma.digitalclock");
+
+// Dock: meniu Start, aplicații, căutare
+var dock = new Panel;
+dock.location = "bottom";
+dock.height = Math.round(gridUnit * 3.2);
+dock.alignment = "center";
+dock.lengthMode = "fit";
+dock.floating = true;
+
+var start = dock.addWidget("org.kde.plasma.kickoff");
+start.currentConfigGroup = ["General"];
+start.writeConfig("icon", "poiana");
+start.currentConfigGroup = ["Shortcuts"];
+start.writeConfig("global", "Alt+F1");
+start.globalShortcut = "Alt+F1";
+
+var aplicatii = dock.addWidget("org.kde.plasma.icontasks");
+aplicatii.currentConfigGroup = ["General"];
+aplicatii.writeConfig("launchers", [
+    "preferred://filemanager",
+    "preferred://browser",
+    "applications:poiana-m365.desktop",
+    "applications:poiana-teams.desktop",
+    "applications:org.kde.discover.desktop",
+    "applications:systemsettings.desktop",
+    "applications:poiana-cautare.desktop"
+]);
+
+var ecrane = desktopsForActivity(currentActivity());
+for (var i = 0; i < ecrane.length; i++) {
+    ecrane[i].wallpaperPlugin = "org.kde.image";
+    ecrane[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    ecrane[i].writeConfig("Image", "file:///usr/share/wallpapers/Poiana/");
+}

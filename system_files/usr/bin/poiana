@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Unealta de întreținere Poiana OS
+set -u
+conf=/etc/modprobe.d/poiana-wifi.conf
+rand() { printf '%-18s %s\n' "$1:" "$2"; }
+
+verifica() {
+  rand "Model" "$(cat /sys/class/dmi/id/product_name 2>/dev/null || echo necunoscut)"
+  rand "Memorie" "$(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo)"
+  local gasit=0 d n
+  for d in /sys/class/net/*; do
+    [ -d "$d/wireless" ] || continue
+    gasit=1
+    n=$(basename "$(readlink -f "$d/device/driver" 2>/dev/null)")
+    rand "Wi-Fi" "${d##*/}, driver $n, stare $(cat "$d/operstate")"
+  done
+  [ $gasit = 1 ] || rand "Wi-Fi" "NU a fost găsită nicio placă funcțională"
+  if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then rand "Bluetooth" "găsit"; else rand "Bluetooth" "negăsit"; fi
+  local sb
+  sb=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null | tr -d ' ')
+  case $sb in 1) sb=activ;; 0) sb=oprit;; *) sb=necunoscut;; esac
+  rand "Secure Boot" "$sb"
+  rand "SELinux" "$(getenforce 2>/dev/null || echo necunoscut)"
+  if lsblk -nro TYPE 2>/dev/null | grep -qx crypt; then rand "Disc criptat" "da"; else rand "Disc criptat" "nu"; fi
+  rand "Wi-Fi stabil" "$([ -e $conf ] && echo da || echo nu)"
+}
+
+wifi_stabil() {
+  [ "$(id -u)" = 0 ] || exec sudo "$0" wifi-stabil "$1"
+  case $1 in
+    da) printf '%s\n' 'options rtw88_pci disable_aspm=1' 'options rtw88_core disable_lps_deep=1' >$conf
+        echo "Economisirea de energie a plăcii Wi-Fi este oprită. Repornește laptopul." ;;
+    nu) rm -f $conf; echo "Setările implicite au fost refăcute. Repornește laptopul." ;;
+  esac
+}
+
+case "${1:-} ${2:-}" in
+  "verifica ") verifica ;;
+  "wifi-stabil da"|"wifi-stabil nu") wifi_stabil "$2" ;;
+  *) cat <<'A' >&2
+Folosire:
+  poiana verifica            arată starea componentelor și a protecțiilor
+  poiana wifi-stabil da|nu   oprește/repornește economisirea de energie Wi-Fi (plăci Realtek)
+A
+     exit 2 ;;
+esac

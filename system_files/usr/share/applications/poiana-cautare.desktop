@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Search
+Name[ro]=Căutare
+Exec=krunner
+Icon=system-search
+Categories=Utility;
+Terminal=false
+StartupNotify=false

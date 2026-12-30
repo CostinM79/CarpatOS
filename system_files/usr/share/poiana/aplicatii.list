@@ -1,0 +1,8 @@
+# O aplicație Flathub pe linie. Se instalează la prima pornire cu internet.
+org.libreoffice.LibreOffice
+org.onlyoffice.desktopeditors
+org.mozilla.thunderbird
+org.kde.okular
+org.kde.gwenview
+org.kde.kcalc
+us.zoom.Zoom
