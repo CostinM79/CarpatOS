@@ -34,8 +34,7 @@ ISO-ul Poiana conține doar instalatorul, deci nu poți încerca sistemul de pe 
 
 1. Pune pe un stick ediția oficială **Fedora KDE Plasma Desktop**, care pornește fără instalare.
 2. Pe HP: la pornire apasă `Esc`, apoi `F9`, și alege stickul.
-3. Deconectează-te și autentifică-te de câteva ori; fundalul și bara trebuie să apară de fiecare dată.
-   Încearcă apoi Wi-Fi, Bluetooth, sunetul, camera și trecerea în sleep, urmată de revenire.
+3. Încearcă apoi Wi-Fi, Bluetooth, sunetul, camera și trecerea în sleep, urmată de revenire.
 
 Dacă Wi-Fi-ul merge acolo, folosești aceleași drivere și aici.
 
@@ -47,7 +46,7 @@ Dacă discul are BitLocker, salvează și cheia de recuperare.
 1. Scrie ISO-ul pe un stick de cel puțin 16 GB, cu Fedora Media Writer sau cu Rufus în modul „DD”. Stickul se șterge.
 2. Pornește de pe stick, cu `Esc`, apoi `F9`. Secure Boot poate rămâne activ.
 3. Alege limba română, tastatura și discul. **Bifează criptarea discului** și notează parola: fără ea, datele nu se mai pot recupera.
-4. Creează utilizatorul tău, ca administrator.
+4. Creează utilizatorul tău și bifează că este administrator. Instalatorul pornește în engleză; limba se alege pe primul ecran.
 
 ## Întreținere
 
@@ -64,10 +63,10 @@ poiana wifi-stabil nu      # revine la setarea inițială
 
 ## Limite cunoscute
 
-- **Ecran negru în emulator.** Într-un emulator lent, fără placă grafică, la unele porniri au lipsit fundalul și barele,
-  deși ferestrele mergeau. Fedora Kinoite nemodificat a făcut la fel, deci nu vine din Poiana, dar cauza exactă nu e stabilită.
-  Dacă apare pe laptop: `Ctrl`+`Alt`+`T`, apoi `systemctl --user restart plasma-plasmashell`. În emulator nu a ajutat mereu.
-- Fluxul GitHub și instalarea de pe ISO nu au fost încă rulate cap-coadă.
+- ISO-ul construit local, fără GitHub, **nu primește actualizări de sistem**. Le activezi după ce publici imaginea:
+  `sudo bootc switch ghcr.io/NUMELE-TAU/poiana-os:latest`, apoi repornești. Aplicațiile Flatpak se actualizează oricum.
+- Fluxul GitHub nu a fost încă rulat.
+- Instalatorul și ecranul de pornire arată sigla Fedora; restul sistemului folosește sigla Poiana.
 - Meniul aplicației din bara de sus apare la programele KDE. Firefox și altele își păstrează meniul în fereastră.
 - Pe unitățile Wi-Fi Realtek, Bluetooth-ul poate avea probleme după sleep. Netestat pe un HP 250 G8 real.
 - Imaginea publicată nu are semnătură criptografică proprie. Protecția ei este contul tău GitHub, așa că activează autentificarea în doi pași.

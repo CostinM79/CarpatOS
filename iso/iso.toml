@@ -1,6 +1,15 @@
 # Adresa imaginii publicate este completată de fluxul GitHub; de acolo vin actualizările.
 [customizations.installer.kickstart]
 contents = """
+bootloader --append="rhgb quiet"
+
+%post
+# Pornire grafică și după instalarea în mod text
+ln -sf /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
+# Utilizatorul creat în instalator nu mai trebuie creat încă o dată la prima pornire
+if getent passwd 1000 >/dev/null; then touch /etc/plasma-setup-done; fi
+%end
+
 %post
 bootc switch --mutate-in-place --transport registry @IMAGINE@
 %end
