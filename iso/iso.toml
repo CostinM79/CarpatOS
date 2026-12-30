@@ -1,6 +1,8 @@
 # Adresa imaginii publicate este completată de fluxul GitHub; de acolo vin actualizările.
 [customizations.installer.kickstart]
 contents = """
+lang ro_RO.UTF-8
+timezone Europe/Bucharest --utc
 bootloader --append="rhgb quiet"
 
 %post

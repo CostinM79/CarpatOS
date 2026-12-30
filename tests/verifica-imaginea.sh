@@ -32,6 +32,17 @@ for v in light dark; do
   t "tema $v"                python3 -m json.tool /usr/share/plasma/look-and-feel/org.carpatos.$v/metadata.json
 done
 t "fundal"                   test -s /usr/share/wallpapers/CarpatOS/contents/images/1920x1080.jpg
+t "fundaluri noi"           test -s /usr/share/wallpapers/CarpatOS-Voievozi/contents/images/1920x1080.jpg -a -s /usr/share/wallpapers/CarpatOS-Cultura/contents/images/1920x1080.jpg
+t "pictograme implicite"    bash -c 'sed -n "/^.Icons/,/^$/p" '$KS'/kdeglobals | grep -q "^Theme=CarpatOS$"'
+t "pictograme fara legaturi rupte" bash -c '[ -z "$(find -L /usr/share/icons/CarpatOS /usr/share/icons/CarpatOS-dark -type l)" ]'
+t "pictograme SVG valide"   python3 -c "import glob,xml.dom.minidom as m;f=glob.glob('/usr/share/icons/CarpatOS/*/*/*.svg');[m.parse(x) for x in f];assert len(f)>500"
+t "tema de pornire"         grep -q '^Theme=carpatos' /etc/plymouth/plymouthd.conf
+L=$(lsinitrd /usr/lib/modules/*/initramfs.img 2>/dev/null); I() { grep -q "$1" <<<"$L"; }
+t "initramfs: tema"         I 'themes/carpatos/watermark.png'
+t "initramfs: ostree"       I 'ostree-prepare-root'
+t "initramfs: criptare"     I 'systemd-cryptsetup'
+t "initramfs: disc NVMe"    I 'nvme.ko'
+t "initramfs: grafica Intel" I 'i915.ko'
 t "scurtaturi web"           desktop-file-validate /usr/share/applications/carpatos-m365.desktop /usr/share/applications/carpatos-teams.desktop /usr/share/applications/carpatos-cautare.desktop
 # Prima pornire fara internet: esueaza, nu pune marcajul, reincearca apoi reuseste.
 mkdir -p /tmp/f; cat >/tmp/f/flatpak <<'F'
@@ -47,6 +58,24 @@ touch /tmp/online
 t "online: reuseste"         $I
 t "online: marcaj"           test -e /var/lib/carpatos/aplicatii-gata
 t "online: toate aplicatiile" bash -c '[ "$(grep -c install /tmp/apeluri)" = "$(grep -vc "^\(#\|$\)" /usr/share/carpatos/aplicatii.list)" ]'
+t "ArtCraft: 20 aplicatii"   bash -c '[ "$(grep -c " artcraft-oci$" /tmp/apeluri /usr/share/carpatos/aplicatii.list | tail -1 | cut -d: -f2)" = 20 ] && [ "$(grep -c "or-update artcraft-oci ai" /tmp/apeluri)" = 20 ]'
+t "ArtCraft: cheia oficiala" bash -c 'mkdir -m700 -p /tmp/g; sed -n "s/^GPGKey=//p" /etc/flatpak/remotes.d/artcraft-oci.flatpakrepo | base64 -d | gpg --homedir /tmp/g --show-keys --with-colons | grep -q "^fpr.*2B76741B414AAD6CD33E631213A005C0B9D7C3ED"'
+t "sesiune D-Bus in servicii" bash -c 'command -v dbus-run-session && [ $(grep -l "ExecStart=/usr/bin/dbus-run-session" /usr/lib/systemd/system/carpatos-*.service | wc -l) = 2 ]'
+# Font
+t "font implicit"            bash -c '[ "$(grep -c "=MedievalSharp," '$KS'/kdeglobals)" = 5 ] && fc-match MedievalSharp | grep -q "MedievalSharp.ttf"'
+t "font: diacritice"         bash -c 'for c in 103 e2 ee 219 21b 102 c2 ce 218 21a; do fc-list ":family=MedievalSharp:charset=$c" | grep -q . || exit 1; done'
+t "font: licenta"            grep -q "SIL Open Font License" /usr/share/fonts/carpatos/OFL.txt
+# Fundal live, cu o Plasma falsa si fara internet real
+t "fundal live pornit"       bash -c 'systemctl --global is-enabled carpatos-fundal-live.timer && XDG_RUNTIME_DIR=/tmp systemd-analyze --user verify /usr/lib/systemd/user/carpatos-fundal-live.timer'
+useradd -m proba 2>/dev/null; printf '#!/bin/bash\necho "$1" >>/tmp/fundaluri\n' >/tmp/f/plasma-apply-wallpaperimage; chmod +x /tmp/f/plasma-apply-wallpaperimage
+P() { runuser -u proba -- env HOME=/var/home/proba PATH=/tmp/f:$PATH "$@"; }
+mkdir -p /var/home/proba; chown proba /var/home/proba
+t "live: alt fundal respectat" bash -c "$(declare -f P); mkdir -p /var/home/proba/.config; echo Image=/home/x/poza.jpg >/var/home/proba/.config/plasma-org.kde.plasma.desktop-appletsrc; chown -R proba /var/home/proba; P /usr/libexec/carpatos/fundal-live && [ ! -e /tmp/fundaluri ]"
+rm -f /var/home/proba/.config/plasma*
+t "live: offline pastreaza"  bash -c "$(declare -f P); ! P env https_proxy=http://127.0.0.1:9 /usr/libexec/carpatos/fundal-live && [ ! -e /tmp/fundaluri ]"
+t "live: nu"                 bash -c "$(declare -f P); P carpatos fundal-live nu && grep -q CarpatOS/ /tmp/fundaluri && P /usr/libexec/carpatos/fundal-live && [ \$(wc -l </tmp/fundaluri) = 1 ]"
+t "font clasic si inapoi"    bash -c "$(declare -f P); P carpatos font clasic && grep -q '^font=Noto Sans,10' /var/home/proba/.config/kdeglobals && P carpatos font arhaic && grep -q '^font=MedievalSharp,11' /var/home/proba/.config/kdeglobals"
+t "font din fisier"          bash -c "$(declare -f P); P carpatos font /usr/share/fonts/google-carlito-fonts/Carlito-Regular.ttf && grep -q '^font=Carlito,11' /var/home/proba/.config/kdeglobals"
 # Comanda carpatos
 t "carpatos verifica"          carpatos verifica
 t "wifi-stabil da"           bash -c 'carpatos wifi-stabil da && grep -q disable_aspm=1 /etc/modprobe.d/carpatos-wifi.conf'

@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "CarpatOS-Voievozi",
+    "Name": "CarpatOS: voievozi",
+    "License": "CC0-1.0",
+    "Authors": [
+      {
+        "Name": "CarpatOS"
+      }
+    ]
+  }
+}

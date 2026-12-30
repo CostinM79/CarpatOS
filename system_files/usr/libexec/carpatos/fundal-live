@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+"""Pune ca fundal ultima imagine Meteosat a României (EUMETSAT, din 10 în 10 minute)
+sau imaginea unei camere web alese cu „carpatos fundal-live <adresă>”."""
+import io, os, re, subprocess, sys, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+ACASA = Path.home()
+CONF = Path(os.environ.get("XDG_CONFIG_HOME") or ACASA / ".config")
+ALEGERE = CONF / "carpatos/fundal-live"          # „nu”, adresa unei camere sau lipsă (satelit)
+PLASMA = CONF / "plasma-org.kde.plasma.desktop-appletsrc"
+DOSAR = Path(os.environ.get("XDG_CACHE_HOME") or ACASA / ".cache") / "carpatos/fundal-live"
+DESENAT = "/usr/share/wallpapers/CarpatOS/"
+FONT = "/usr/share/fonts/carpatos/MedievalSharp.ttf"
+WMS = "https://view.eumetsat.int/geoserver/"
+L, H = 1920, 1080
+X0, Y0, X1, Y1 = 2002000, 5335000, 3602000, 6235000   # România, EPSG:3857
+MAXIM = 20 * 1024 * 1024
+ORASE = {"București": (26.10, 44.43), "Cluj-Napoca": (23.60, 46.77), "Iași": (27.60, 47.16),
+         "Timișoara": (21.23, 45.75), "Constanța": (28.65, 44.18), "Brașov": (25.60, 45.65)}
+
+
+def ia(adresa):
+    cerere = urllib.request.Request(adresa, headers={"User-Agent": "CarpatOS-fundal-live"})
+    with urllib.request.urlopen(cerere, timeout=60) as r:
+        date = r.read(MAXIM + 1)
+    if len(date) > MAXIM:
+        raise ValueError("imagine prea mare")
+    return date
+
+
+def ales_de_utilizator():
+    """True dacă în Setări a fost ales alt fundal; atunci nu îl înlocuim."""
+    try:
+        text = PLASMA.read_text(errors="replace")
+    except OSError:
+        return False
+    return any(not v.removeprefix("file://").startswith((DESENAT.rstrip("/"), str(DOSAR)))
+               for v in re.findall(r"^Image=(.+)$", text, re.M))
+
+
+def wms(strat, extra):
+    return (f"{WMS}wms?service=WMS&version=1.1.1&request=GetMap&layers={strat}&styles=&srs=EPSG:3857"
+            f"&bbox={X0},{Y0},{X1},{Y1}&width={L}&height={H}&{extra}")
+
+
+def pozitie(lon, lat):
+    from math import log, pi, tan
+    r = 6378137
+    x, y = r * lon * pi / 180, r * log(tan(pi / 4 + lat * pi / 360))
+    return (x - X0) / (X1 - X0) * L, (Y1 - y) / (Y1 - Y0) * H
+
+
+def satelit():
+    cap = ia(WMS + "mtg_fd/rgb_geocolour/ows?service=WMS&version=1.3.0&request=GetCapabilities").decode()
+    ora = re.search(r'<Dimension name="time" default="([\d:TZ.-]+)"', cap).group(1)
+    clipa = datetime.fromisoformat(ora.replace("Z", "+00:00")).astimezone(timezone.utc)
+    nume = f"live-{clipa:%Y%m%d%H%M}.jpg"
+    if (DOSAR / nume).exists():
+        return nume, None
+    img = Image.open(io.BytesIO(ia(wms("mtg_fd:rgb_geocolour", f"format=image/jpeg&time={ora}")))).convert("RGB")
+    granite = DOSAR / "granite.png"
+    if not granite.exists():
+        date = ia(wms("backgrounds:ne_boundary_lines_land", "format=image/png&transparent=true"))
+        Image.open(io.BytesIO(date)).verify()
+        granite.write_bytes(date)
+    masca = Image.open(granite).convert("RGBA").getchannel("A").point(lambda a: a * 7 // 10)
+    img.paste((242, 194, 48), (0, 0), masca)
+    d = ImageDraw.Draw(img)
+    mic = ImageFont.truetype(FONT, 20)
+    contur = dict(fill="white", stroke_width=2, stroke_fill=(16, 28, 60))
+    for oras, unde in ORASE.items():
+        x, y = pozitie(*unde)
+        d.ellipse((x - 3, y - 3, x + 3, y + 3), fill="white", outline=(16, 28, 60))
+        d.text((x + 9, y - 13), oras, font=mic, **contur)
+    text = f"România, {clipa.astimezone():%d.%m.%Y, ora %H:%M}  ·  ©EUMETSAT {clipa:%Y}"
+    d.text((L - 24, H - 130), text, font=mic, anchor="rs", **contur)
+    return nume, img
+
+
+def camera(adresa):
+    img = Image.open(io.BytesIO(ia(adresa))).convert("RGB")
+    return f"live-camera-{datetime.now():%Y%m%d%H%M%S}.jpg", img
+
+
+def main():
+    alegere = ALEGERE.read_text().strip() if ALEGERE.exists() else ""
+    if alegere == "nu" or ("--forteaza" not in sys.argv and ales_de_utilizator()):
+        return
+    DOSAR.mkdir(parents=True, exist_ok=True)
+    try:
+        nume, img = camera(alegere) if alegere.startswith("https://") else satelit()
+    except Exception as e:   # fără internet sau răspuns stricat: rămâne fundalul de acum
+        sys.exit(f"Imaginea live nu a putut fi luată: {e}")
+    if img is not None:
+        img.save(DOSAR / "nou.tmp", "JPEG", quality=92)
+        (DOSAR / "nou.tmp").replace(DOSAR / nume)
+    elif "--forteaza" not in sys.argv and PLASMA.exists() and nume in PLASMA.read_text(errors="replace"):
+        return
+    subprocess.run(["plasma-apply-wallpaperimage", str(DOSAR / nume)], check=True)
+    # Păstrăm și imaginea precedentă, pe care Plasma o poate avea încă deschisă
+    for vechi in sorted(DOSAR.glob("live-*.jpg"), key=lambda p: p.stat().st_mtime)[:-2]:
+        vechi.unlink()
+
+
+main()

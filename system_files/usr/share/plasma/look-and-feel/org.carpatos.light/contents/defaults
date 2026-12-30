@@ -5,7 +5,7 @@ widgetStyle=Breeze
 ColorScheme=CarpatOSLight
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=CarpatOS
 
 [plasmarc][Theme]
 name=default

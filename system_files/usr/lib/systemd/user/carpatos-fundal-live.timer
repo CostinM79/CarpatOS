@@ -1,0 +1,10 @@
+[Unit]
+Description=Reîmprospătează fundalul live
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=45s
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=graphical-session.target

@@ -49,8 +49,10 @@ jobs:
             -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest \
             --type anaconda-iso --rootfs btrfs --use-librepo=True "$IMAGINE"
-          sudo mv iesire/bootiso/install.iso carpatos.iso
-          sudo chown "$USER" carpatos.iso
+          sudo apt-get update && sudo apt-get install -y xorriso isomd5sum cpio
+          sudo chown -R "$USER" iesire
+          iso/adauga-identitate.sh iesire/bootiso/install.iso carpatos.iso
+          rm iesire/bootiso/install.iso
           sha256sum carpatos.iso >carpatos.iso.sha256
       - name: Încarcă ISO
         if: github.event_name == 'workflow_dispatch' && inputs.iso

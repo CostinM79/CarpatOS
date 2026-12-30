@@ -34,13 +34,50 @@ wifi_stabil() {
   esac
 }
 
+doar_utilizator() { [ "$(id -u)" != 0 ] || { echo "Rulează comanda fără sudo." >&2; exit 1; }; }
+
+fundal_live() {
+  doar_utilizator
+  local f=${XDG_CONFIG_HOME:-$HOME/.config}/carpatos/fundal-live
+  mkdir -p "${f%/*}"
+  case $1 in
+    nu) echo nu >"$f"; plasma-apply-wallpaperimage /usr/share/wallpapers/CarpatOS/ ;;
+    da) rm -f "$f"; /usr/libexec/carpatos/fundal-live --forteaza ;;
+    https://*) printf '%s\n' "$1" >"$f"; /usr/libexec/carpatos/fundal-live --forteaza ;;
+  esac
+}
+
+font() {
+  doar_utilizator
+  local fam marime=11 c
+  case $1 in
+    arhaic) fam=MedievalSharp ;;
+    clasic) fam="Noto Sans"; marime=10 ;;
+    *) [ -f "$1" ] || { echo "Nu găsesc fișierul $1" >&2; exit 1; }
+       fam=$(fc-scan -f '%{family[0]}\n' "$1" | head -1)
+       [ -n "$fam" ] || { echo "$1 nu este un font." >&2; exit 1; }
+       install -Dm644 -t "$HOME/.local/share/fonts" "$1" && fc-cache "$HOME/.local/share/fonts" ;;
+  esac
+  for c in font menuFont toolBarFont; do
+    kwriteconfig6 --file kdeglobals --group General --key $c "$fam,$marime,-1,5,50,0,0,0,0,0"
+  done
+  kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "$fam,$((marime-2)),-1,5,50,0,0,0,0,0"
+  kwriteconfig6 --file kdeglobals --group WM --key activeFont "$fam,$marime,-1,5,50,0,0,0,0,0"
+  echo "Fontul interfeței este acum $fam. Deconectează-te și conectează-te din nou."
+}
+
 case "${1:-} ${2:-}" in
   "verifica ") verifica ;;
   "wifi-stabil da"|"wifi-stabil nu") wifi_stabil "$2" ;;
+  "fundal-live da"|"fundal-live nu"|"fundal-live https://"*) fundal_live "$2" ;;
+  "font "?*) font "$2" ;;
   *) cat <<'A' >&2
 Folosire:
   carpatos verifica            arată starea componentelor și a protecțiilor
   carpatos wifi-stabil da|nu   oprește/repornește economisirea de energie Wi-Fi (plăci Realtek)
+  carpatos fundal-live da|nu   fundal cu România văzută din satelit, la câteva minute
+  carpatos fundal-live https://...   imaginea unei camere web (adresă directă de imagine)
+  carpatos font arhaic|clasic|fișier.ttf   schimbă fontul interfeței
 A
      exit 2 ;;
 esac

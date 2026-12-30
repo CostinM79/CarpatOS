@@ -4,9 +4,9 @@ set -u
 stare=/var/lib/carpatos
 mkdir -p "$stare/instalate"
 esec=0
-while read -r app; do
+while read -r app depozit; do
   [[ -z $app || $app == \#* || -e $stare/instalate/$app ]] && continue
-  if flatpak install --system --noninteractive --or-update flathub "$app" </dev/null; then
+  if flatpak install --system --noninteractive --or-update "${depozit:-flathub}" "$app" </dev/null; then
     touch "$stare/instalate/$app"
   else
     esec=1

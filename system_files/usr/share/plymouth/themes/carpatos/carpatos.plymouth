@@ -1,0 +1,61 @@
+[Plymouth Theme]
+Name=CarpatOS
+Description=Tricolor si sigla CarpatOS
+ModuleName=two-step
+
+[two-step]
+Font=Cantarell 12
+TitleFont=Cantarell Light 30
+ImageDir=/usr/share/plymouth/themes/carpatos
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.66
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.6
+HorizontalAlignment=.5
+VerticalAlignment=.72
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.28
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x12357F
+BackgroundEndColor=0x0A1534
+ProgressBarBackgroundColor=0x22356E
+ProgressBarForegroundColor=0xF2C230
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Se instalează actualizările...
+SubTitle=Nu opriți calculatorul
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Se actualizează sistemul...
+SubTitle=Nu opriți calculatorul
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Se actualizează firmware-ul...
+SubTitle=Nu opriți calculatorul
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Se resetează sistemul...
+SubTitle=Nu opriți calculatorul

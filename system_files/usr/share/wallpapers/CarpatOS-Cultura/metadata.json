@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "CarpatOS-Cultura",
+    "Name": "CarpatOS: oameni de cultură",
+    "License": "CC0-1.0",
+    "Authors": [
+      {
+        "Name": "CarpatOS"
+      }
+    ]
+  }
+}

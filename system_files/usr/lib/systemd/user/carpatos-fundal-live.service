@@ -1,0 +1,7 @@
+[Unit]
+Description=Fundal cu imagini live din România
+After=plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/carpatos/fundal-live

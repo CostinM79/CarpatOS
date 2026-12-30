@@ -1,4 +1,4 @@
-# O aplicație Flathub pe linie. Se instalează la prima pornire cu internet.
+# Aplicație [depozit] pe linie; fără depozit înseamnă Flathub. Se instalează la prima pornire cu internet.
 org.libreoffice.LibreOffice
 org.onlyoffice.desktopeditors
 org.mozilla.thunderbird
@@ -6,3 +6,24 @@ org.kde.okular
 org.kde.gwenview
 org.kde.kcalc
 us.zoom.Zoom
+# Suita ArtCraft (getartcraft.com), din depozitul oficial semnat
+ai.storyteller.artcraft-launcher artcraft-oci
+ai.storyteller.photocraft artcraft-oci
+ai.storyteller.vectorcraft artcraft-oci
+ai.storyteller.pdfcraft artcraft-oci
+ai.storyteller.wordcraft artcraft-oci
+ai.storyteller.gridcraft artcraft-oci
+ai.storyteller.deckcraft artcraft-oci
+ai.storyteller.designcraft artcraft-oci
+ai.storyteller.figcraft artcraft-oci
+ai.storyteller.lightcraft artcraft-oci
+ai.storyteller.filmcraft artcraft-oci
+ai.storyteller.effectcraft artcraft-oci
+ai.storyteller.anicraft artcraft-oci
+ai.storyteller.soundcraft artcraft-oci
+ai.storyteller.stencilcraft artcraft-oci
+ai.storyteller.texturecraft artcraft-oci
+ai.storyteller.materialcraft artcraft-oci
+ai.storyteller.cadcraft artcraft-oci
+ai.storyteller.craft-anything artcraft-oci
+ai.artcraft.app artcraft-oci

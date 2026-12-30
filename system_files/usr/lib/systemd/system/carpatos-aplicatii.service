@@ -6,9 +6,11 @@ ConditionPathExists=!/var/lib/carpatos/aplicatii-gata
 
 [Service]
 Type=oneshot
-ExecStart=/usr/libexec/carpatos/instaleaza-aplicatii
+ExecStart=/usr/bin/dbus-run-session -- /usr/libexec/carpatos/instaleaza-aplicatii
 Restart=on-failure
 RestartSec=60
+RestartSteps=6
+RestartMaxDelaySec=1h
 
 [Install]
 WantedBy=multi-user.target
