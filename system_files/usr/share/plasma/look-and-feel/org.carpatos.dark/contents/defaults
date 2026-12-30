@@ -2,16 +2,16 @@
 widgetStyle=Breeze
 
 [kdeglobals][General]
-ColorScheme=PoianaLight
+ColorScheme=CarpatOSDark
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=breeze-dark
 
 [plasmarc][Theme]
 name=default
 
 [Wallpaper]
-Image=Poiana
+Image=CarpatOS
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

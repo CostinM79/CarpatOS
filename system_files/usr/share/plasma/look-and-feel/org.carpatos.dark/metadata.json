@@ -1,13 +1,13 @@
 {
   "KPackageStructure": "Plasma/LookAndFeel",
   "KPlugin": {
-    "Id": "org.poiana.dark",
-    "Name": "Poiana întunecată",
+    "Id": "org.carpatos.dark",
+    "Name": "CarpatOS întunecat",
     "Description": "Bară sus, dock jos",
     "License": "MIT",
     "Authors": [
       {
-        "Name": "Poiana OS"
+        "Name": "CarpatOS"
       }
     ]
   },

@@ -1,11 +1,11 @@
 {
   "KPlugin": {
-    "Id": "Poiana",
-    "Name": "Poiana",
+    "Id": "CarpatOS",
+    "Name": "CarpatOS",
     "License": "CC0-1.0",
     "Authors": [
       {
-        "Name": "Poiana OS"
+        "Name": "CarpatOS"
       }
     ]
   }

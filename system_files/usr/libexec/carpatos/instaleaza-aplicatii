@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalează aplicațiile din listă. Iese cu eroare dacă rămâne ceva, iar systemd reîncearcă.
 set -u
-stare=/var/lib/poiana
+stare=/var/lib/carpatos
 mkdir -p "$stare/instalate"
 esec=0
 while read -r app; do
@@ -11,6 +11,6 @@ while read -r app; do
   else
     esec=1
   fi
-done </usr/share/poiana/aplicatii.list
+done </usr/share/carpatos/aplicatii.list
 [ $esec = 0 ] && touch "$stare/aplicatii-gata"
 exit $esec

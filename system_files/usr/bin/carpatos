@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Unealta de întreținere Poiana OS
+# Unealta de întreținere CarpatOS
 set -u
-conf=/etc/modprobe.d/poiana-wifi.conf
+conf=/etc/modprobe.d/carpatos-wifi.conf
 rand() { printf '%-18s %s\n' "$1:" "$2"; }
 
 verifica() {
@@ -39,8 +39,8 @@ case "${1:-} ${2:-}" in
   "wifi-stabil da"|"wifi-stabil nu") wifi_stabil "$2" ;;
   *) cat <<'A' >&2
 Folosire:
-  poiana verifica            arată starea componentelor și a protecțiilor
-  poiana wifi-stabil da|nu   oprește/repornește economisirea de energie Wi-Fi (plăci Realtek)
+  carpatos verifica            arată starea componentelor și a protecțiilor
+  carpatos wifi-stabil da|nu   oprește/repornește economisirea de energie Wi-Fi (plăci Realtek)
 A
      exit 2 ;;
 esac

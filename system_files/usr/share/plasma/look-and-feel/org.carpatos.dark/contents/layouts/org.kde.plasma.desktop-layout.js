@@ -19,7 +19,7 @@ dock.floating = true;
 
 var start = dock.addWidget("org.kde.plasma.kickoff");
 start.currentConfigGroup = ["General"];
-start.writeConfig("icon", "poiana");
+start.writeConfig("icon", "carpatos");
 start.currentConfigGroup = ["Shortcuts"];
 start.writeConfig("global", "Alt+F1");
 start.globalShortcut = "Alt+F1";
@@ -29,16 +29,16 @@ aplicatii.currentConfigGroup = ["General"];
 aplicatii.writeConfig("launchers", [
     "preferred://filemanager",
     "preferred://browser",
-    "applications:poiana-m365.desktop",
-    "applications:poiana-teams.desktop",
+    "applications:carpatos-m365.desktop",
+    "applications:carpatos-teams.desktop",
     "applications:org.kde.discover.desktop",
     "applications:systemsettings.desktop",
-    "applications:poiana-cautare.desktop"
+    "applications:carpatos-cautare.desktop"
 ]);
 
 var ecrane = desktopsForActivity(currentActivity());
 for (var i = 0; i < ecrane.length; i++) {
     ecrane[i].wallpaperPlugin = "org.kde.image";
     ecrane[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    ecrane[i].writeConfig("Image", "file:///usr/share/wallpapers/Poiana/");
+    ecrane[i].writeConfig("Image", "file:///usr/share/wallpapers/CarpatOS/");
 }

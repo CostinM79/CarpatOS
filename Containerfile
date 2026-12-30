@@ -8,5 +8,5 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     bash /ctx/build_files/build.sh
 RUN bootc container lint
-LABEL org.opencontainers.image.title="Poiana OS"
+LABEL org.opencontainers.image.title="CarpatOS"
 LABEL containers.bootc=1

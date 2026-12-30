@@ -111,8 +111,8 @@ ForegroundPositive=20,150,110
 ForegroundVisited=140,90,190
 
 [General]
-ColorScheme=PoianaDark
-Name=Poiana întunecată
+ColorScheme=CarpatOSDark
+Name=CarpatOS întunecat
 shadeSortColumn=true
 
 [KDE]
