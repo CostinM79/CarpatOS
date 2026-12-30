@@ -23,7 +23,7 @@ Pe cele de care nu ai nevoie le dezinstalezi din Discover și nu mai revin.
 
 **Fundal live:** România văzută din satelitul Meteosat, cu o imagine nouă la fiecare 10 minute (circa 0,2-0,4 MB fiecare; ©EUMETSAT).
 Fără internet rămâne ultima imagine sau peisajul desenat. Dacă alegi alt fundal din Setări, cel live se oprește singur.
-Tot acolo găsești „CarpatOS”, „Voievozi” și „Cultură”.
+Tot acolo găsești „CarpatOS: peisaje și monumente”, „CarpatOS: voievozi” și „CarpatOS: oameni de cultură”.
 
 **Font:** MedievalSharp (licență liberă OFL), cu ă, â, î, ș, ț. Fontul „Arhaic Românesc” nu poate fi inclus, fiindcă nu are
 o licență clară de redistribuire; dacă ai fișierul, îl pui cu `carpatos font cale/fișier.ttf`.
