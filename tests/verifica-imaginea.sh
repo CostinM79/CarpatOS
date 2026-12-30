@@ -33,6 +33,7 @@ for v in light dark; do
 done
 t "fundal"                   test -s /usr/share/wallpapers/CarpatOS/contents/images/1920x1080.jpg
 t "fundaluri noi"           test -s /usr/share/wallpapers/CarpatOS-Voievozi/contents/images/1920x1080.jpg -a -s /usr/share/wallpapers/CarpatOS-Cultura/contents/images/1920x1080.jpg
+t "fundal la conectare si blocare" bash -c '[ "$(grep -h ^Image= '$KS'/kscreenlockerrc /usr/lib/plasmalogin/defaults.conf | sort -u)" = "Image=file:///usr/share/wallpapers/CarpatOS/" ]'
 t "pictograme implicite"    bash -c 'sed -n "/^.Icons/,/^$/p" '$KS'/kdeglobals | grep -q "^Theme=CarpatOS$"'
 t "pictograme fara legaturi rupte" bash -c '[ -z "$(find -L /usr/share/icons/CarpatOS /usr/share/icons/CarpatOS-dark -type l)" ]'
 t "pictograme SVG valide"   python3 -c "import glob,xml.dom.minidom as m;f=glob.glob('/usr/share/icons/CarpatOS/*/*/*.svg');[m.parse(x) for x in f];assert len(f)>500"

@@ -17,6 +17,8 @@ sed -i -e 's/^NAME=.*/NAME="CarpatOS"/' \
 KS=/usr/share/kde-settings/kde-profile/default/xdg
 sed -i -e 's/^LookAndFeelPackage=.*/LookAndFeelPackage=org.carpatos.light\nDefaultLightLookAndFeel=org.carpatos.light\nDefaultDarkLookAndFeel=org.carpatos.dark/' \
   -e 's/^ColorScheme=.*/ColorScheme=CarpatOSLight/' $KS/kdeglobals
+# Aceeași imagine la conectare și la blocarea ecranului
+sed -i 's#/usr/share/wallpapers/Fedora/#/usr/share/wallpapers/CarpatOS/#' $KS/kscreenlockerrc /usr/lib/plasmalogin/defaults.conf
 printf '\n[Desktops]\nNumber=4\nRows=1\n' >>$KS/kwinrc
 # Doar secțiunea [Icons]; altfel s-ar schimba și alte chei Theme=
 sed -i '/^\[Icons\]/,/^\[/ s/^Theme=.*/Theme=CarpatOS/' $KS/kdeglobals
