@@ -13,7 +13,20 @@ Sistem de operare pentru lucru la birou, gândit pentru HP 250 G8. Pornește de 
 `Meta` este tasta cu sigla Windows. Tema închisă: Configurări de sistem → Teme globale → „CarpatOS întunecat”.
 
 **Programe:** Firefox este inclus. LibreOffice, OnlyOffice, Thunderbird, Okular (PDF), Gwenview, calculatorul și Zoom
-se instalează singure la prima conectare la internet; durează, în funcție de conexiune. Microsoft 365 și Teams se deschid în browser.
+se instalează singure la prima conectare la internet. Microsoft 365 și Teams se deschid în browser.
+
+**Suita ArtCraft:** toate cele 20 de aplicații din depozitul oficial (PhotoCraft, VectorCraft, PdfCraft, WordCraft, GridCraft,
+DeckCraft, DesignCraft, FigCraft, LightCraft, FilmCraft, EffectCraft, AniCraft, SoundCraft, StencilCraft, TextureCraft,
+MaterialCraft, CADCraft, Craft Anything, ArtCraft Studio și ArtCraft Launcher) se instalează după programele de birou:
+circa 2,4 GB de descărcat, 5,3 GB pe disc, plus componentele comune. Sunt în dezvoltare timpurie, deci lucrează pe copii ale fișierelor.
+Pe cele de care nu ai nevoie le dezinstalezi din Discover și nu mai revin.
+
+**Fundal live:** România văzută din satelitul Meteosat, cu o imagine nouă la fiecare 10 minute (circa 0,2-0,4 MB fiecare; ©EUMETSAT).
+Fără internet rămâne ultima imagine sau peisajul desenat. Dacă alegi alt fundal din Setări, cel live se oprește singur.
+Tot acolo găsești „CarpatOS”, „Voievozi” și „Cultură”.
+
+**Font:** MedievalSharp (licență liberă OFL), cu ă, â, î, ș, ț. Fontul „Arhaic Românesc” nu poate fi inclus, fiindcă nu are
+o licență clară de redistribuire; dacă ai fișierul, îl pui cu `carpatos font cale/fișier.ttf`.
 
 **Actualizări:** sistemul le descarcă singur și le aplică la următoarea repornire. Nu repornește niciodată fără tine.
 
@@ -46,7 +59,7 @@ Dacă discul are BitLocker, salvează și cheia de recuperare.
 1. Scrie ISO-ul pe un stick de cel puțin 16 GB, cu Fedora Media Writer sau cu Rufus în modul „DD”. Stickul se șterge.
 2. Pornește de pe stick, cu `Esc`, apoi `F9`. Secure Boot poate rămâne activ.
 3. Alege limba română, tastatura și discul. **Bifează criptarea discului** și notează parola: fără ea, datele nu se mai pot recupera.
-4. Creează utilizatorul tău și bifează că este administrator. Instalatorul pornește în engleză; limba se alege pe primul ecran.
+4. Creează utilizatorul tău și bifează că este administrator. Instalatorul pornește direct în română.
 
 ## Întreținere
 
@@ -54,6 +67,10 @@ Dacă discul are BitLocker, salvează și cheia de recuperare.
 carpatos verifica            # Wi-Fi, Bluetooth, Secure Boot, SELinux, criptare
 carpatos wifi-stabil da      # dacă Wi-Fi-ul se întrerupe (consumă puțin mai multă baterie)
 carpatos wifi-stabil nu      # revine la setarea inițială
+carpatos fundal-live da|nu   # pornește sau oprește fundalul din satelit
+carpatos fundal-live https://…   # imaginea unei camere web (adresa directă a unei imagini)
+carpatos font arhaic|clasic  # fontul arhaic sau unul obișnuit, mai ușor de citit
+carpatos font fișier.ttf     # orice alt font
 ```
 
 **Ceva s-a stricat după o actualizare?** Alege versiunea anterioară din meniul de pornire, apoi rulează `sudo bootc rollback`.
@@ -66,7 +83,6 @@ carpatos wifi-stabil nu      # revine la setarea inițială
 - ISO-ul construit local, fără GitHub, **nu primește actualizări de sistem**. Le activezi după ce publici imaginea:
   `sudo bootc switch ghcr.io/NUMELE-TAU/carpatos:latest`, apoi repornești. Aplicațiile Flatpak se actualizează oricum.
 - Fluxul GitHub nu a fost încă rulat.
-- Instalatorul și ecranul de pornire arată sigla Fedora; restul sistemului folosește sigla CarpatOS.
 - Meniul aplicației din bara de sus apare la programele KDE. Firefox și altele își păstrează meniul în fereastră.
 - Pe unitățile Wi-Fi Realtek, Bluetooth-ul poate avea probleme după sleep. Netestat pe un HP 250 G8 real.
 - Imaginea publicată nu are semnătură criptografică proprie. Protecția ei este contul tău GitHub, așa că activează autentificarea în doi pași.
@@ -75,6 +91,7 @@ carpatos wifi-stabil nu      # revine la setarea inițială
 ## Modificări
 
 - Aplicații: `system_files/usr/share/carpatos/aplicatii.list`
+- Pictograme, fundaluri, ecran de pornire: `arta/`; instalator: `iso/product/`
 - Culori: `system_files/usr/share/color-schemes/`
 - Bare și dock: `system_files/usr/share/plasma/look-and-feel/`
 - Pachete și setări de sistem: `build_files/build.sh`
