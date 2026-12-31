@@ -2,13 +2,13 @@
 widgetStyle=Breeze
 
 [kdeglobals][General]
-ColorScheme=CarpatOSLight
+ColorScheme=CarpatOS-romania-Luminos
 
 [kdeglobals][Icons]
 Theme=CarpatOS
 
 [plasmarc][Theme]
-name=default
+name=carpatos-romania
 
 [Wallpaper]
 Image=CarpatOS

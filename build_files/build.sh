@@ -28,6 +28,8 @@ sed -i 's/^smallestReadableFont=.*/smallestReadableFont=MedievalSharp,9,-1,5,50,
 grep -q '^\[WM\]' $KS/kdeglobals && sed -i '/^\[WM\]/a activeFont=MedievalSharp,11,-1,5,50,0,0,0,0,0' $KS/kdeglobals ||
   printf '\n[WM]\nactiveFont=MedievalSharp,11,-1,5,50,0,0,0,0,0\n' >>$KS/kdeglobals
 fc-cache -s
+# Regiuni, fundal după ora zilei, bare, „Astăzi în România”, sunete, ghid
+bash /ctx/actualizare/in-imagine.sh /ctx/actualizare/radacina
 systemctl --global enable carpatos-fundal-live.timer
 gtk-update-icon-cache -q /usr/share/icons/hicolor || true
 

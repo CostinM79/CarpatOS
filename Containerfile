@@ -2,6 +2,7 @@ ARG BAZA=quay.io/fedora/fedora-kinoite:45
 FROM scratch AS ctx
 COPY build_files /build_files
 COPY system_files /system_files
+COPY actualizare /actualizare
 
 FROM ${BAZA}
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \

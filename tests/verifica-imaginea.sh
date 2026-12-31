@@ -77,6 +77,22 @@ t "live: offline pastreaza"  bash -c "$(declare -f P); ! P env https_proxy=http:
 t "live: nu"                 bash -c "$(declare -f P); P carpatos fundal-live nu && grep -q CarpatOS/ /tmp/fundaluri && P /usr/libexec/carpatos/fundal-live && [ \$(wc -l </tmp/fundaluri) = 1 ]"
 t "font clasic si inapoi"    bash -c "$(declare -f P); P carpatos font clasic && grep -q '^font=Noto Sans,10' /var/home/proba/.config/kdeglobals && P carpatos font arhaic && grep -q '^font=MedievalSharp,11' /var/home/proba/.config/kdeglobals"
 t "font din fisier"          bash -c "$(declare -f P); P carpatos font /usr/share/fonts/google-carlito-fonts/Carlito-Regular.ttf && grep -q '^font=Carlito,11' /var/home/proba/.config/kdeglobals"
+# Noutatile 1.1
+rm -rf /var/home/proba/.config
+t "1.1: versiune"            grep -qx 1.1 /usr/share/carpatos/versiune
+t "1.1: fara cai /usr/local" bash -c '! grep -rlI "/usr/local/" /usr/libexec/carpatos /usr/bin/carpatos /usr/share/carpatos /usr/share/plasma/plasmoids/org.carpatos.* /usr/lib/systemd/system/carpatos-* /usr/lib/systemd/user/carpatos-* /etc/xdg/autostart/carpatos-* /usr/share/applications/carpatos-*'
+t "1.1: imn activat"         systemctl is-enabled carpatos-imn.service
+t "1.1: unitate imn"         systemd-analyze verify /usr/lib/systemd/system/carpatos-imn.service
+t "1.1: tema implicita"      bash -c 'grep -q "^ColorScheme=CarpatOS-romania-Luminos" '$KS'/kdeglobals && for v in light dark; do d=/usr/share/plasma/look-and-feel/org.carpatos.$v/contents; grep -q "name=carpatos-romania" $d/defaults && [ -f /usr/share/color-schemes/$(sed -n "s/^ColorScheme=//p" $d/defaults).colors ] && [ $(grep -c "org.carpatos" $d/layouts/*.js) = 2 ] || exit 1; done'
+t "1.1: pictograme recolorabile" bash -c '[ $(grep -l "^FollowsColorScheme=true" /usr/share/icons/CarpatOS*/index.theme | wc -l) = 2 ]'
+t "1.1: ghid"                bash -c 'grep -q "ISO-ul 1.1" /usr/share/doc/carpatos/ghid-instalare-carpatos.html && desktop-file-validate /usr/share/applications/carpatos-ghid.desktop'
+for c in plasma-apply-colorscheme plasma-apply-desktoptheme pw-play; do printf '#!/bin/bash\necho "%s $*" >>/tmp/apel11\n' $c >/tmp/f/$c; done; chmod +x /tmp/f/*; : >/tmp/apel11; : >/tmp/fundaluri; chmod 666 /tmp/apel11 /tmp/fundaluri
+for r in romania maramures bucovina ardeal oltenia dobrogea banat; do
+  t "1.1: regiune $r"        bash -c "$(declare -f P); P carpatos regiune $r && grep -q 'desktoptheme carpatos-$r' /tmp/apel11 && grep -q '/usr/share/carpatos/sunete/$r.wav' /tmp/apel11 && grep -q '/usr/share/carpatos/fundaluri/$r/' /tmp/fundaluri && [ -f /usr/share/plasma/desktoptheme/carpatos-$r/colors ]"
+done
+t "1.1: oras"                bash -c "$(declare -f P); P carpatos oras Sibiu && ! P carpatos oras Gotham"
+t "1.1: comanda veche"       bash -c "$(declare -f P); P carpatos >/tmp/aj 2>&1; grep -q wifi-stabil /tmp/aj && grep -q 'carpatos regiune' /tmp/aj && ! grep -q inapoi /tmp/aj /usr/bin/carpatos && bash -n /usr/bin/carpatos && [ -s /usr/share/carpatos/aspect.js ]"
+rm -f /tmp/fundaluri; rm -rf /var/home/proba/.config
 # Comanda carpatos
 t "carpatos verifica"          carpatos verifica
 t "wifi-stabil da"           bash -c 'carpatos wifi-stabil da && grep -q disable_aspm=1 /etc/modprobe.d/carpatos-wifi.conf'

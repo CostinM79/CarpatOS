@@ -1,18 +1,20 @@
-// Bara de sus: meniul aplicației, spații de lucru, pictograme de sistem, ceas
+// Bara de sus: meniul aplicației, spații de lucru, pictograme de sistem, ceas, „Astăzi în România”, tema regiunii
 var sus = new Panel;
 sus.location = "top";
-sus.height = Math.round(gridUnit * 1.8);
-sus.floating = false;
+sus.height = Math.round(gridUnit * 2.2);
+sus.floating = true;
 sus.addWidget("org.kde.plasma.appmenu");
 sus.addWidget("org.kde.plasma.panelspacer");
 sus.addWidget("org.kde.plasma.pager");
 sus.addWidget("org.kde.plasma.systemtray");
 sus.addWidget("org.kde.plasma.digitalclock");
+sus.addWidget("org.carpatos.astazi");
+sus.addWidget("org.carpatos.regiuni");
 
 // Dock: meniu Start, aplicații, căutare
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = Math.round(gridUnit * 3.2);
+dock.height = Math.round(gridUnit * 3.5);
 dock.alignment = "center";
 dock.lengthMode = "fit";
 dock.floating = true;
