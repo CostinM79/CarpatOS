@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ghid de instalare CarpatOS
+Comment=Pașii de instalare, pentru cine vrea CarpatOS pe alt laptop
+Exec=xdg-open /usr/local/share/doc/carpatos/ghid-instalare-carpatos.html
+Icon=carpatos
+Categories=System;Documentation;

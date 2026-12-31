@@ -1,0 +1,36 @@
+[Icon Theme]
+Name=CarpatOS întunecat
+Comment[ro]=Pictograme cu motive tradiționale românești
+Comment=Icons with Romanian traditional motifs
+FollowsColorScheme=true
+Inherits=breeze-dark,hicolor
+Example=folder
+Directories=places/22,places/64,mimetypes/22,mimetypes/64
+
+[places/22]
+Context=Places
+Size=22
+MinSize=8
+MaxSize=31
+Type=Scalable
+
+[places/64]
+Context=Places
+Size=64
+MinSize=32
+MaxSize=512
+Type=Scalable
+
+[mimetypes/22]
+Context=MimeTypes
+Size=22
+MinSize=8
+MaxSize=31
+Type=Scalable
+
+[mimetypes/64]
+Context=MimeTypes
+Size=64
+MinSize=32
+MaxSize=512
+Type=Scalable

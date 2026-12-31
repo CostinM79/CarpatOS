@@ -2,6 +2,7 @@
 Name=CarpatOS
 Comment[ro]=Pictograme cu motive tradiționale românești
 Comment=Icons with Romanian traditional motifs
+FollowsColorScheme=true
 Inherits=breeze,hicolor
 Example=folder
 Directories=places/22,places/64,mimetypes/22,mimetypes/64

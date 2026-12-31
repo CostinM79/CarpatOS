@@ -1,0 +1,133 @@
+#!/usr/bin/python3
+"""Datele pentru widgetul „Astăzi în România”, ca JSON: vremea, sărbătoarea și proverbul zilei."""
+import json, os, sys, time, urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+
+CONF = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "carpatos/oras"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carpatos/vreme.json"
+ORASE = {
+    "Alba Iulia": (46.07, 23.57), "Alexandria": (43.97, 25.33), "Arad": (46.17, 21.32), "Bacău": (46.57, 26.91), "Baia Mare": (47.66, 23.57),
+    "Bistrița": (47.13, 24.50), "Botoșani": (47.75, 26.67), "Brașov": (45.65, 25.61), "Brăila": (45.27, 27.96), "București": (44.43, 26.10),
+    "Buzău": (45.15, 26.82), "Călărași": (44.20, 27.33), "Cluj-Napoca": (46.77, 23.60), "Constanța": (44.18, 28.65), "Craiova": (44.32, 23.80),
+    "Deva": (45.88, 22.90), "Drobeta-Turnu Severin": (44.63, 22.66), "Focșani": (45.70, 27.18), "Galați": (45.44, 28.05), "Giurgiu": (43.90, 25.97),
+    "Iași": (47.16, 27.59), "Miercurea Ciuc": (46.36, 25.80), "Oradea": (47.06, 21.94), "Piatra-Neamț": (46.93, 26.37), "Pitești": (44.86, 24.87),
+    "Ploiești": (44.94, 26.02), "Reșița": (45.30, 21.89), "Râmnicu Vâlcea": (45.10, 24.37), "Satu Mare": (47.79, 22.88), "Sfântu Gheorghe": (45.86, 25.79),
+    "Sibiu": (45.80, 24.15), "Slatina": (44.43, 24.37), "Slobozia": (44.56, 27.36), "Suceava": (47.65, 26.26), "Târgoviște": (44.93, 25.46),
+    "Târgu Jiu": (45.04, 23.27), "Târgu Mureș": (46.54, 24.56), "Timișoara": (45.75, 21.23), "Tulcea": (45.18, 28.80), "Vaslui": (46.64, 27.73), "Zalău": (47.19, 23.06)}
+FIXE = {
+    (1, 1): "Anul Nou, Sfântul Vasile", (1, 6): "Boboteaza", (1, 7): "Sfântul Ioan Botezătorul", (1, 15): "Ziua Culturii Naționale",
+    (1, 24): "Ziua Unirii Principatelor Române", (2, 2): "Întâmpinarea Domnului", (2, 24): "Dragobetele", (3, 1): "Mărțișorul", (3, 8): "Ziua Femeii",
+    (3, 9): "Mucenicii", (3, 25): "Buna Vestire", (4, 23): "Sfântul Gheorghe", (5, 1): "Ziua Muncii", (5, 9): "Ziua Europei",
+    (5, 21): "Sfinții Constantin și Elena", (6, 1): "Ziua Copilului", (6, 24): "Sânzienele", (6, 26): "Ziua Drapelului Național", (6, 29): "Sfinții Petru și Pavel",
+    (7, 20): "Sfântul Ilie", (7, 29): "Ziua Imnului Național", (8, 6): "Schimbarea la Față", (8, 15): "Adormirea Maicii Domnului", (8, 31): "Ziua Limbii Române",
+    (9, 8): "Nașterea Maicii Domnului", (9, 14): "Înălțarea Sfintei Cruci", (10, 14): "Sfânta Parascheva", (10, 26): "Sfântul Dumitru",
+    (11, 8): "Sfinții Mihail și Gavriil", (11, 21): "Intrarea Maicii Domnului în Biserică", (11, 25): "Sfânta Ecaterina", (11, 30): "Sfântul Andrei",
+    (12, 1): "Ziua Națională a României", (12, 6): "Sfântul Nicolae", (12, 20): "Ignatul", (12, 24): "Ajunul Crăciunului", (12, 25): "Crăciunul",
+    (12, 26): "A doua zi de Crăciun", (12, 27): "Sfântul Ștefan", (12, 31): "Ajunul Anului Nou"}
+PROVERBE = """Cine se scoală de dimineață departe ajunge.
+Bine faci, bine găsești.
+Omul sfințește locul.
+Vorba dulce mult aduce.
+Cine aleargă după doi iepuri nu prinde niciunul.
+Picătură cu picătură se face balta.
+Ce poți face azi nu lăsa pe mâine.
+Fă rai din ce ai.
+Prietenul la nevoie se cunoaște.
+Ai carte, ai parte.
+Graba strică treaba.
+Unde-i lege nu-i tocmeală.
+Încetul cu încetul se face oțetul.
+Unde-s doi, puterea crește.
+Cum îți așterni, așa dormi.
+Ziua bună se cunoaște de dimineață.
+Meseria e brățară de aur.
+Cine întreabă nu greșește.
+Buturuga mică răstoarnă carul mare.
+Ce ție nu-ți place, altuia nu face.
+Așchia nu sare departe de trunchi.
+Nu da vrabia din mână pe cioara de pe gard.
+Cine sapă groapa altuia cade singur în ea.
+Apa trece, pietrele rămân.
+Vorba lungă, sărăcia omului.
+Calul de dar nu se caută la dinți.
+Lauda de sine nu miroase a bine.
+Nu e pădure fără uscături.
+După faptă, și răsplată.
+Tot răul spre bine.
+După ploaie vine și soare.
+Unde dragoste nu e, nimic nu e.
+La plăcinte înainte, la război înapoi.
+Nu lăuda ziua înainte de apus.
+Paza bună trece primejdia rea.
+Obrazul subțire cu cheltuială se ține.
+Frate, frate, dar brânza-i pe bani.""".splitlines()
+VREME = [((0,), "senin", "weather-clear"), ((1, 2), "parțial noros", "weather-few-clouds"), ((3,), "noros", "weather-overcast"), ((45, 48), "ceață", "weather-fog"),
+         ((51, 53, 55, 56, 57), "burniță", "weather-showers-scattered"), ((61, 63, 65, 80, 81, 82), "ploaie", "weather-showers"), ((66, 67), "ploaie înghețată", "weather-freezing-rain"),
+         ((71, 73, 75, 77, 85, 86), "ninsoare", "weather-snow"), ((95, 96, 99), "furtună", "weather-storm")]
+ZILE = "luni marți miercuri joi vineri sâmbătă duminică".split()
+LUNI = "ianuarie februarie martie aprilie mai iunie iulie august septembrie octombrie noiembrie decembrie".split()
+
+
+def paste(an):
+    """Paștele ortodox (calendarul iulian, valabil 1900-2099)."""
+    d = (19 * (an % 19) + 15) % 30
+    e = (2 * (an % 4) + 4 * (an % 7) - d + 34) % 7
+    return date(an, (d + e + 114) // 31, (d + e + 114) % 31 + 1) + timedelta(days=13)
+
+
+def sarbatoare(z):
+    p = paste(z.year)
+    mobile = {-7: "Floriile", -3: "Joia Mare", -2: "Vinerea Mare", 0: "Paștele", 1: "A doua zi de Paște", 39: "Înălțarea Domnului, Ziua Eroilor", 49: "Rusaliile", 50: "A doua zi de Rusalii"}
+    return ", ".join(x for x in (mobile.get((z - p).days), FIXE.get((z.month, z.day))) if x)
+
+
+def descrie(cod, zi=True):
+    for coduri, text, pict in VREME:
+        if cod in coduri:
+            return text, pict + ("" if zi or cod > 2 else "-night")
+    return "", "weather-none-available"
+
+
+def vreme(oras):
+    try:
+        v = json.loads(CACHE.read_text())
+        if v["oras"] == oras and time.time() - v["luat"] < 1700:
+            return v
+    except (OSError, ValueError, KeyError):
+        v = None
+    la, lo = ORASE[oras]
+    try:
+        with urllib.request.urlopen(f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&current=temperature_2m,weather_code,is_day"
+                                    "&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Europe%2FBucharest&forecast_days=4", timeout=15) as r:
+            j = json.load(r)
+        n = {"oras": oras, "luat": time.time(), "acum": j["current"], "zile": j["daily"]}
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE.write_text(json.dumps(n))
+        return n
+    except (OSError, ValueError, KeyError):
+        return v if v and v.get("oras") == oras and time.time() - v["luat"] < 43200 else None
+
+
+def main():
+    z = date.fromisoformat(sys.argv[2]) if sys.argv[1:2] == ["--data"] else date.today()
+    oras = CONF.read_text().strip() if CONF.exists() else ""
+    o = {"data": f"{ZILE[z.weekday()]}, {z.day} {LUNI[z.month - 1]} {z.year}", "azi": sarbatoare(z), "proverb": PROVERBE[z.toordinal() % len(PROVERBE)],
+         "oras": oras, "orase": sorted(ORASE, key=lambda s: s.translate(str.maketrans("ăâîșțĂÂÎȘȚ", "aaistAAIST"))), "zile": []}
+    for k in range(1, 90):
+        if s := sarbatoare(z + timedelta(k)):
+            o["urmeaza"] = f"{'mâine' if k == 1 else f'peste {k} zile' if k < 20 else f'peste {k} de zile'}: {s}"
+            break
+    v = vreme(oras) if oras in ORASE else None
+    if v:
+        text, pict = descrie(v["acum"]["weather_code"], v["acum"]["is_day"])
+        o.update(grade=round(v["acum"]["temperature_2m"]), text=text, pictograma=pict)
+        for d, mx, mn, c in zip(v["zile"]["time"], v["zile"]["temperature_2m_max"], v["zile"]["temperature_2m_min"], v["zile"]["weather_code"]):
+            zi = date.fromisoformat(d)
+            if zi >= z:
+                o["zile"].append({"zi": "azi" if zi == z else ZILE[zi.weekday()], "max": round(mx), "min": round(mn), "pictograma": descrie(c)[1]})
+    print(json.dumps(o, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

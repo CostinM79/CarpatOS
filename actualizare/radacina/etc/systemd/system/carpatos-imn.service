@@ -1,0 +1,12 @@
+[Unit]
+Description=Imnul național la pornire
+RequiresMountsFor=/var/usrlocal
+After=sound.target alsa-restore.service
+ConditionPathExists=/usr/local/share/carpatos/sunete/imn.wav
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/libexec/carpatos/imn
+TimeoutStopSec=3
+
+[Install]
+WantedBy=sound.target

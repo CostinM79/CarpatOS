@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# Fragmentul de 3 secunde al regiunii alese; la conectare așteaptă pornirea sunetului.
+c=${XDG_CONFIG_HOME:-$HOME/.config}/carpatos
+[ "$(cat "$c/sunete" 2>/dev/null)" = nu ] && exit 0
+r=$(cat "$c/regiune" 2>/dev/null || echo romania)
+f=/usr/local/share/carpatos/sunete/$r.wav
+[ -f "$f" ] || exit 0
+[ "${1:-}" = conectare ] && sleep 4
+exec timeout 8 pw-play --volume 0.55 "$f"

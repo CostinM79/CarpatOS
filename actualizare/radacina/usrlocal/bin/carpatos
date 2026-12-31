@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Comenzile noi din CarpatOS 1.1; pe celelalte le trimite la comanda din sistem.
+set -euo pipefail
+L=/usr/local/libexec/carpatos
+S=/usr/local/share/carpatos
+C=${XDG_CONFIG_HOME:-${HOME:?}/.config}
+c=$C/carpatos
+REGIUNI="romania maramures bucovina ardeal oltenia dobrogea banat"
+
+utilizator() { [ "$(id -u)" != 0 ] || { echo "Rulează comanda fără sudo." >&2; exit 1; }; mkdir -p "$c"; }
+
+regiune() {
+  utilizator
+  [[ " $REGIUNI " == *" $1 "* ]] || { echo "Regiuni: $REGIUNI" >&2; exit 1; }
+  printf '%s\n' "$1" >"$c/regiune"
+  local v=Luminos
+  case $(kreadconfig6 --file kdeglobals --group General --key ColorScheme) in *Dark*|*Inchis*) v=Inchis ;; esac
+  plasma-apply-colorscheme "CarpatOS-$1-$v" >/dev/null 2>&1 || echo "Culorile nu s-au putut aplica; rulează comanda din desktop, în Konsole." >&2
+  plasma-apply-desktoptheme "carpatos-$1" >/dev/null 2>&1 || echo "Stilul barelor nu s-a putut aplica." >&2
+  "$L/fundal" --forteaza >/dev/null || true
+  [ "${2:-}" = tacut ] || "$L/sunet-regiune" || true
+}
+
+inapoi() {
+  utilizator
+  local k=$c/inainte-1.1 n f
+  n=$c/setari-1.1-$(date +%Y%m%d%H%M%S)
+  [ -d "$k" ] || { echo "Nu găsesc copia setărilor de dinainte." >&2; exit 1; }
+  sudo "$S/dezinstaleaza"
+  systemctl --user stop plasma-plasmashell.service || true
+  # Setările din 1.1 se mută deoparte, nu se șterg
+  mkdir -p "$n"
+  for f in kdeglobals plasmarc kwinrc plasmashellrc plasma_workspace.notifyrc plasma-org.kde.plasma.desktop-appletsrc; do
+    [ ! -f "$C/$f" ] || mv "$C/$f" "$n/$f"
+    [ ! -f "$k/$f" ] || cp "$k/$f" "$C/$f"
+  done
+  for f in regiune fundal sunete oras; do [ ! -f "$c/$f" ] || mv "$c/$f" "$n/$f"; done
+  mv "$k" "$n/inainte-1.1"
+  systemctl --user daemon-reload || true
+  systemctl --user start plasma-plasmashell.service || true
+  echo "CarpatOS este ca înainte de actualizare. Deconectează-te și conectează-te din nou."
+}
+
+aspect() {
+  utilizator
+  local d="org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript"
+  for _ in $(seq 150); do
+    if qdbus-qt6 $d "print(panels().length)" 2>/dev/null | grep -q '[1-9]'; then
+      qdbus-qt6 $d "$(cat "$S/aspect.js")"
+      return
+    fi
+    sleep 2
+  done
+  echo "Desktopul nu răspunde." >&2; return 1
+}
+
+case "${1:-} ${2:-}" in
+  "aspect ") aspect ;;
+  "regiune ") cat "$c/regiune" 2>/dev/null || echo romania ;;
+  "regiune "*) regiune "$2" "${3:-}" ;;
+  "fundal zi"|"fundal live"|"fundal alternativ") utilizator; echo "$2" >"$c/fundal"; : >"$c/fundal-live"; "$L/fundal" --forteaza ;;
+  "fundal-live da") utilizator; echo live >"$c/fundal"; : >"$c/fundal-live"; "$L/fundal" --forteaza ;;
+  "oras "?*) utilizator
+    python3 - "$2" <<'P' || { echo "Nu cunosc orașul $2. Folosește o reședință de județ, cu diacritice." >&2; exit 1; }
+import runpy, sys
+sys.exit(sys.argv[1] not in runpy.run_path("/usr/local/libexec/carpatos/astazi")["ORASE"])
+P
+    printf '%s\n' "$2" >"$c/oras" ;;
+  "sunete da") utilizator; echo da >"$c/sunete"; "$L/sunet-regiune" ;;
+  "sunete nu") utilizator; echo nu >"$c/sunete" ;;
+  "imn da") sudo systemctl enable carpatos-imn.service ;;
+  "imn nu") sudo systemctl disable carpatos-imn.service ;;
+  "ghid ") xdg-open /usr/local/share/doc/carpatos/ghid-instalare-carpatos.html ;;
+  "versiune ") cat "$S/versiune" ;;
+  "actualizare inapoi") inapoi ;;
+  " ") /usr/bin/carpatos || true
+    cat <<'T'
+
+Noutăți în 1.1:
+  carpatos regiune NUME        romania, maramures, bucovina, ardeal, oltenia, dobrogea, banat
+  carpatos fundal zi|live|alternativ   desen după ora zilei, satelit sau pe rând
+  carpatos oras "Cluj-Napoca"  orașul pentru vreme
+  carpatos sunete da|nu        fragmentul muzical la conectare și la schimbarea regiunii
+  carpatos imn da|nu           imnul la pornire
+  carpatos aspect              pune din nou barele și widgeturile CarpatOS
+  carpatos ghid                ghidul de instalare
+  carpatos actualizare inapoi  revine la cum era înainte de 1.1
+T
+    ;;
+  *) exec /usr/bin/carpatos "$@" ;;
+esac

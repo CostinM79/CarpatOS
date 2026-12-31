@@ -1,0 +1,2 @@
+{ "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0",
+  "KPlugin": { "Id": "org.carpatos.regiuni", "Name": "Tema regiunii", "Description": "Schimbă fundalul, culorile, cusătura și sunetul", "Icon": "preferences-desktop-theme-global", "Category": "Environment and Weather", "License": "GPL-3.0-or-later", "Version": "1.1", "Authors": [ { "Name": "CarpatOS" } ] } }

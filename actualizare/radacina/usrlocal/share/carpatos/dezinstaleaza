@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+"""Scoate exact fișierele puse de actualizare, după lista ei. Rulează ca root."""
+import subprocess
+from pathlib import Path
+
+LISTA = Path("/usr/local/share/carpatos/fisiere.txt")
+PERMISE = ("/usr/local/", "/etc/systemd/", "/etc/xdg/autostart/")
+subprocess.run(["systemctl", "disable", "carpatos-imn.service"], capture_output=True)
+dosare = set()
+for rand in LISTA.read_text().splitlines():
+    f = Path(rand)
+    if not rand.startswith(PERMISE) or ".." in f.parts or "carpatos" not in rand.lower():
+        continue
+    f.unlink(missing_ok=True)
+    dosare.update(p for p in f.parents if "carpatos" in p.name.lower())
+LISTA.unlink(missing_ok=True)
+for d in sorted(dosare, key=lambda p: -len(p.parts)):
+    try:
+        d.rmdir()          # doar dacă a rămas gol
+    except OSError:
+        pass
+subprocess.run(["systemctl", "daemon-reload"], capture_output=True)

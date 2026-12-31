@@ -1,0 +1,59 @@
+#!/usr/bin/python3
+"""Imnul la pornire: cântă din clipa în care apare placa de sunet până la ecranul de conectare, apoi se stinge lin."""
+import array, glob, re, subprocess, sys, tempfile, time, wave
+
+FISIER = "/usr/local/share/carpatos/sunete/imn.wav"
+
+
+def placa(text):
+    """Prima ieșire care nu e HDMI: „card 0: PCH [HDA Intel PCH], device 0: ALC236 Analog [...]”."""
+    for c, d, nume in re.findall(r"^\S+ (\d+): .*?, \S+ (\d+): (.*)$", text, re.M):
+        if not re.search(r"HDMI|DisplayPort|DMIC|Deep", nume, re.I):
+            return c, d
+    return None
+
+
+def conectare():
+    for f in glob.glob("/run/systemd/sessions/*"):
+        try:
+            if re.search(r"^CLASS=(greeter|user)\b", open(f).read(), re.M):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def main():
+    p = placa(subprocess.run(["aplay", "-l"], capture_output=True, text=True, env={"LC_ALL": "C", "PATH": "/usr/bin"}).stdout)
+    if not p or conectare():
+        return
+    stare = tempfile.NamedTemporaryFile()
+    subprocess.run(["alsactl", "-f", stare.name, "store", p[0]], capture_output=True)
+    for control, nivel in (("Master", "45%"), ("Speaker", "70%"), ("Headphone", "45%"), ("PCM", "80%")):
+        subprocess.run(["amixer", "-q", "-c", p[0], "sset", control, nivel, "unmute"], capture_output=True)
+    try:
+        with wave.open(FISIER) as w:
+            rata, canale = w.getframerate(), w.getnchannels()
+            a = subprocess.Popen(["aplay", "-q", "-D", f"plughw:{p[0]},{p[1]}", "-t", "raw", "-f", "S16_LE", "-r", str(rata),
+                                  "-c", str(canale), "--buffer-time=400000"], stdin=subprocess.PIPE)
+            pas, volum, sfarsit = rata // 10, 1.0, None
+            while bloc := w.readframes(pas):
+                if sfarsit is None and conectare():
+                    sfarsit = time.monotonic() + 1.5
+                if sfarsit and time.monotonic() > sfarsit:
+                    volum -= 0.08
+                    if volum <= 0:
+                        break
+                    bloc = array.array("h", (int(v * volum) for v in array.array("h", bloc))).tobytes()
+                a.stdin.write(bloc)
+                a.stdin.flush()
+            a.stdin.close()
+            a.wait(5)
+    except (BrokenPipeError, subprocess.TimeoutExpired) as e:
+        print("Imnul s-a oprit:", e, file=sys.stderr)
+    finally:
+        subprocess.run(["alsactl", "-f", stare.name, "restore", p[0]], capture_output=True)
+
+
+if __name__ == "__main__":
+    main()

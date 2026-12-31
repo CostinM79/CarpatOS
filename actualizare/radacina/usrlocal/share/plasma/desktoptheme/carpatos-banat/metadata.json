@@ -1,0 +1,16 @@
+{
+ "KPlugin": {
+  "Id": "carpatos-banat",
+  "Name": "CarpatOS: Banat",
+  "Description": "Bare cu cusături tradiționale",
+  "License": "CC-BY-SA-4.0",
+  "Version": "1.1",
+  "EnabledByDefault": true,
+  "Authors": [
+   {
+    "Name": "CarpatOS"
+   }
+  ]
+ },
+ "X-Plasma-API": "5.0"
+}
