@@ -28,6 +28,10 @@ Tot acolo găsești „CarpatOS: peisaje și monumente”, „CarpatOS: voievozi
 **Font:** MedievalSharp (licență liberă OFL), cu ă, â, î, ș, ț. Fontul „Arhaic Românesc” nu poate fi inclus, fiindcă nu are
 o licență clară de redistribuire; dacă ai fișierul, îl pui cu `carpatos font cale/fișier.ttf`.
 
+**Noutățile din 1.1:** șapte teme de regiune (cercul colorat din dreapta sus), desene de fundal după ora zilei și anotimp care
+alternează cu imaginea din satelit, bare plutitoare, widgetul „Astăzi în România”, scurte fragmente muzicale și imnul la pornire.
+În Meniul Start găsești și ghidul de instalare. Sursele înregistrărilor sunt în `/usr/share/doc/carpatos/sunete.txt`.
+
 **Actualizări:** sistemul le descarcă singur și le aplică la următoarea repornire. Nu repornește niciodată fără tine.
 
 ## 1. Obține fișierul ISO
@@ -59,7 +63,8 @@ Dacă discul are BitLocker, salvează și cheia de recuperare.
 1. Scrie ISO-ul pe un stick de cel puțin 16 GB, cu Fedora Media Writer sau cu Rufus în modul „DD”. Stickul se șterge.
 2. Pornește de pe stick, cu `Esc`, apoi `F9`. Secure Boot poate rămâne activ.
 3. Alege limba română, tastatura și discul. **Bifează criptarea discului** și notează parola: fără ea, datele nu se mai pot recupera.
-4. Creează utilizatorul tău și bifează că este administrator. Instalatorul pornește direct în română.
+4. Pe ISO-uri mai vechi decât 1.1 nu apăsa „Nu instala încărcătorul (bootloader)”; în 1.1 opțiunea a fost scoasă.
+5. Creează utilizatorul tău și bifează că este administrator. Instalatorul pornește direct în română.
 
 ## Întreținere
 
@@ -69,6 +74,11 @@ carpatos wifi-stabil da      # dacă Wi-Fi-ul se întrerupe (consumă puțin mai
 carpatos wifi-stabil nu      # revine la setarea inițială
 carpatos fundal-live da|nu   # pornește sau oprește fundalul din satelit
 carpatos fundal-live https://…   # imaginea unei camere web (adresa directă a unei imagini)
+carpatos regiune ardeal      # romania, maramures, bucovina, ardeal, oltenia, dobrogea, banat
+carpatos fundal zi|live|alternativ   # desenul zilei, satelitul sau pe rând
+carpatos oras "Sibiu"        # orașul pentru vreme
+carpatos sunete da|nu        # fragmentele muzicale
+carpatos imn da|nu           # imnul la pornire
 carpatos font arhaic|clasic  # fontul arhaic sau unul obișnuit, mai ușor de citit
 carpatos font fișier.ttf     # orice alt font
 ```
