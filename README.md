@@ -91,8 +91,8 @@ carpatos font fișier.ttf     # orice alt font
 ## Limite cunoscute
 
 - ISO-ul construit local, fără GitHub, **nu primește actualizări de sistem**. Le activezi după ce publici imaginea:
-  `sudo bootc switch ghcr.io/NUMELE-TAU/carpatos:latest`, apoi repornești. Aplicațiile Flatpak se actualizează oricum.
-- Fluxul GitHub nu a fost încă rulat.
+  `sudo bootc switch ghcr.io/costinm79/carpatos:latest`, apoi repornești. Aplicațiile Flatpak se actualizează oricum.
+- GitHub oprește construirea săptămânală după 60 de zile fără modificări în depozit. O repornești din **Actions → Construiește CarpatOS → Enable workflow**.
 - Meniul aplicației din bara de sus apare la programele KDE. Firefox și altele își păstrează meniul în fereastră.
 - Pe unitățile Wi-Fi Realtek, Bluetooth-ul poate avea probleme după sleep. Netestat pe un HP 250 G8 real.
 - Imaginea publicată nu are semnătură criptografică proprie. Protecția ei este contul tău GitHub, așa că activează autentificarea în doi pași.
